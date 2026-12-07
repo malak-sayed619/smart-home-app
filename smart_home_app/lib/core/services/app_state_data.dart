@@ -80,7 +80,7 @@ abstract final class AppStateData {
       id: 'living_room',
       name: 'Living Room',
       imageUrl:
-          'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=60',
+          'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=800&q=60',
       temperature: '23°C',
       humidity: '48%',
       airQuality: 'Excellent',

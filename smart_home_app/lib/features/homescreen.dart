@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:smart_home_app/core/services/app_state.dart';
+import 'package:smart_home_app/core/services/device_control_bridge.dart';
+import 'package:smart_home_app/core/services/device_flyweight.dart';
+import 'package:smart_home_app/core/services/device_state_observer.dart';
 import 'package:smart_home_app/features/bedroomscreen.dart';
 import 'package:smart_home_app/features/kitchenscreen.dart';
 import 'package:smart_home_app/features/livingroomscreen.dart';
@@ -10,8 +13,13 @@ import 'package:smart_home_app/widgets/widgetdrawer.dart';
 class Homescreen extends StatelessWidget {
   const Homescreen({super.key});
 
+  void _toggleQuickDeviceViaBridge(String title) {
+    DeviceControlCoordinator.forQuickDevice(title: title).toggle();
+  }
+
   @override
   Widget build(BuildContext context) {
+    DeviceStateSubject.shared.ensureInitialized();
     final appState = AppState.instance;
     return AnimatedBuilder(
       animation: appState,
@@ -175,27 +183,27 @@ class Homescreen extends StatelessWidget {
                           icon: Icons.lightbulb_outline,
                           isOn: appState.isQuickDeviceOn("Main Light"),
                           onToggle: () =>
-                              appState.toggleQuickDevice("Main Light"),
+                              _toggleQuickDeviceViaBridge("Main Light"),
                         ),
                         DeviceCard(
                           title: "Thermostat",
                           icon: Icons.thermostat,
                           isOn: appState.isQuickDeviceOn("Thermostat"),
                           onToggle: () =>
-                              appState.toggleQuickDevice("Thermostat"),
+                              _toggleQuickDeviceViaBridge("Thermostat"),
                         ),
                         DeviceCard(
                           title: "AC Unit",
                           icon: Icons.air,
                           isOn: appState.isQuickDeviceOn("AC Unit"),
-                          onToggle: () => appState.toggleQuickDevice("AC Unit"),
+                          onToggle: () => _toggleQuickDeviceViaBridge("AC Unit"),
                         ),
                         DeviceCard(
                           title: "Front Door",
                           icon: Icons.lock_outline,
                           isOn: appState.isQuickDeviceOn("Front Door"),
                           onToggle: () =>
-                              appState.toggleQuickDevice("Front Door"),
+                              _toggleQuickDeviceViaBridge("Front Door"),
                         ),
                       ],
                     ),
@@ -304,6 +312,7 @@ class DeviceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final flyweight = DeviceFlyweightFactory.forQuickDevice(title);
     return InkWell(
       onTap: onToggle,
       child: Card(
@@ -314,7 +323,23 @@ class DeviceCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, size: 35, color: isOn ? Colors.white : Colors.black),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Icon(
+                    icon,
+                    size: 35,
+                    color: isOn ? Colors.white : Colors.black,
+                  ),
+                  Text(
+                    flyweight.compactBadgeLabel,
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: isOn ? Colors.white70 : Colors.grey[600],
+                    ),
+                  ),
+                ],
+              ),
               const Spacer(),
               Text(
                 title,

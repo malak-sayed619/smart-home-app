@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:smart_home_app/core/services/app_state.dart';
+import 'package:smart_home_app/core/services/device_control_bridge.dart';
 import 'package:smart_home_app/core/services/device_decorator.dart';
+import 'package:smart_home_app/core/services/device_flyweight.dart';
+import 'package:smart_home_app/core/services/device_state_observer.dart';
 
 class RoomDetailScreen extends StatefulWidget {
   final String roomId;
@@ -13,6 +16,12 @@ class RoomDetailScreen extends StatefulWidget {
 
 class _RoomDetailScreenState extends State<RoomDetailScreen> {
   final Map<String, BrightnessDecorator> _decorators = {};
+
+  @override
+  void initState() {
+    super.initState();
+    DeviceStateSubject.shared.ensureInitialized();
+  }
 
   BrightnessDecorator getDecorator(AppDeviceState device) {
     if (!_decorators.containsKey(device.id)) {
@@ -120,13 +129,19 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
                   final isLight = device.name.toLowerCase().contains('light');
 
                   final decorator = isLight ? getDecorator(device) : null;
+                  final flyweight = DeviceFlyweightFactory.forDevice(device);
+                  final deviceBridge = DeviceControlCoordinator.forRoomDevice(
+                    roomId: room.id,
+                    device: device,
+                  );
 
                   return _RoomDeviceCard(
                     device: device,
                     decorator: decorator,
+                    flyweight: flyweight,
 
                     onChanged: (value) {
-                      appState.setRoomDeviceState(room.id, device.id, value);
+                      deviceBridge.setPower(value);
                     },
 
                     onSettingsChanged: () {
@@ -171,12 +186,14 @@ class _RoomStatItem extends StatelessWidget {
 class _RoomDeviceCard extends StatelessWidget {
   final AppDeviceState device;
   final BrightnessDecorator? decorator;
+  final DeviceTypeFlyweight flyweight;
   final ValueChanged<bool> onChanged;
   final VoidCallback onSettingsChanged;
 
   const _RoomDeviceCard({
     required this.device,
     required this.decorator,
+    required this.flyweight,
     required this.onChanged,
     required this.onSettingsChanged,
   });
@@ -287,7 +304,19 @@ class _RoomDeviceCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
 
         children: [
-          Icon(device.icon, color: isOn ? Colors.white : Colors.black),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Icon(device.icon, color: isOn ? Colors.white : Colors.black),
+              Text(
+                flyweight.compactBadgeLabel,
+                style: TextStyle(
+                  fontSize: 10,
+                  color: isOn ? Colors.white70 : Colors.grey[600],
+                ),
+              ),
+            ],
+          ),
 
           const Spacer(),
 

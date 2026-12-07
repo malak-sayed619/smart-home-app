@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:smart_home_app/core/services/app_state.dart';
+import 'package:smart_home_app/core/services/device_state_observer.dart';
 import 'package:smart_home_app/widgets/appbarbottom.dart';
 import 'package:smart_home_app/widgets/widgetdrawer.dart';
 
@@ -11,13 +12,34 @@ class MonitoringAlertsScreen extends StatefulWidget {
   State<MonitoringAlertsScreen> createState() => _MonitoringAlertsScreenState();
 }
 
-class _MonitoringAlertsScreenState extends State<MonitoringAlertsScreen> {
+class _MonitoringAlertsScreenState extends State<MonitoringAlertsScreen>
+    implements DeviceStateObserver {
   static const Color _bgColor = Color(0xffF5F4EF);
   static const Color _primaryGreen = Color(0xff214D3D);
   static const Color _accentGreen = Color(0xff4E8B72);
   static const Color _softBadge = Color(0xFFEFEDE5);
 
   String _selectedFilter = 'All';
+
+  @override
+  void initState() {
+    super.initState();
+    DeviceStateSubject.shared.ensureInitialized();
+    DeviceStateSubject.shared.registerObserver(this);
+  }
+
+  @override
+  void dispose() {
+    DeviceStateSubject.shared.unregisterObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void onDeviceStateChanged(DeviceStateEvent event) {
+    if (mounted) {
+      setState(() {});
+    }
+  }
 
   List<AppAlertItem> _filteredAlerts(List<AppAlertItem> alerts) {
     return alerts.where((alert) {
@@ -314,6 +336,8 @@ class _MonitoringAlertsScreenState extends State<MonitoringAlertsScreen> {
                   ),
                 ),
                 const SizedBox(height: 22),
+                _buildDeviceObserverSection(),
+                const SizedBox(height: 22),
                 const _MonitoringSectionLabel(title: 'ALERT PREFERENCES'),
                 const SizedBox(height: 10),
                 Material(
@@ -388,6 +412,105 @@ class _MonitoringAlertsScreenState extends State<MonitoringAlertsScreen> {
           bottomNavigationBar: const Appbarbottom(currentIndex: 3),
         );
       },
+    );
+  }
+
+  Widget _buildDeviceObserverSection() {
+    final subject = DeviceStateSubject.shared;
+    final events = [
+      ...subject.securityObserver.securityEvents,
+      ...subject.notificationObserver.notifications,
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const _MonitoringSectionLabel(title: 'DEVICE STATE NOTIFICATIONS'),
+            const Spacer(),
+            if (events.isNotEmpty)
+              TextButton(
+                onPressed: () {
+                  setState(() {
+                    subject.notificationObserver.clear();
+                    subject.securityObserver.clear();
+                  });
+                },
+                child: const Text(
+                  'Clear',
+                  style: TextStyle(color: _primaryGreen),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Material(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          clipBehavior: Clip.antiAlias,
+          child: events.isEmpty
+              ? ListTile(
+                  leading: Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: _softBadge,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.sensors_outlined,
+                      color: _primaryGreen,
+                    ),
+                  ),
+                  title: const Text(
+                    'No recent device transitions',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: Text(
+                    '${subject.observerCount} observers active · Live load: ${subject.energyObserver.lastReportedWatts}W',
+                    style: TextStyle(color: Colors.grey[600]),
+                  ),
+                )
+              : Column(
+                  children: List.generate(events.length, (index) {
+                    final item = events[index];
+                    return Column(
+                      children: [
+                        ListTile(
+                          leading: Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: item.isWarning
+                                  ? const Color(0xFFFDECEC)
+                                  : _softBadge,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              item.icon,
+                              color: item.isWarning
+                                  ? const Color(0xFFC62828)
+                                  : _primaryGreen,
+                            ),
+                          ),
+                          title: Text(
+                            item.title,
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                          subtitle: Text(
+                            item.detail,
+                            style: TextStyle(color: Colors.grey[600]),
+                          ),
+                        ),
+                        if (index < events.length - 1)
+                          const Divider(height: 1, indent: 70),
+                      ],
+                    );
+                  }),
+                ),
+        ),
+      ],
     );
   }
 
