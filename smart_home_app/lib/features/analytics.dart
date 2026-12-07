@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smart_home_app/core/services/app_state.dart';
 import 'package:smart_home_app/widgets/consumercard.dart';
 import 'package:smart_home_app/widgets/appbarbottom.dart';
 import 'package:smart_home_app/widgets/widgetdrawer.dart';
@@ -10,7 +11,7 @@ class AnalyticsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xffF5F4EF),
-      drawer: CustomDrawer(),
+      drawer: const CustomDrawer(activeSection: DrawerSection.stats),
       appBar: AppBar(
         backgroundColor: const Color(0xffF5F4EF),
         elevation: 0,
@@ -24,12 +25,18 @@ class AnalyticsScreen extends StatelessWidget {
             },
           ),
         ),
-        actions: const [
+        actions: [
           Padding(
-            padding: EdgeInsets.only(right: 15),
-            child: CircleAvatar(
-              backgroundColor: Color(0xff4E8B72),
-              child: Text("RB"),
+            padding: const EdgeInsets.only(right: 15),
+            child: AnimatedBuilder(
+              animation: AppState.instance,
+              builder: (context, _) => CircleAvatar(
+                backgroundColor: const Color(0xff4E8B72),
+                child: Text(
+                  AppState.instance.userInitials,
+                  style: const TextStyle(color: Colors.white),
+                ),
+              ),
             ),
           ),
         ],
@@ -171,7 +178,7 @@ class AnalyticsScreen extends StatelessWidget {
           ],
         ),
       ),
-      bottomNavigationBar: const Appbarbottom(),
+      bottomNavigationBar: const Appbarbottom(currentIndex: 2),
     );
   }
 

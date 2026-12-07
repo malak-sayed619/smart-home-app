@@ -43,3 +43,18 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+# Firebase configuration
+/android/app/google-services.json
+/ios/Runner/GoogleService-Info.plist
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Private credentials
+*serviceAccount*.json
+*service-account*.json
+*.jks
+*.keystore
+android/key.properties

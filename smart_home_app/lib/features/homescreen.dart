@@ -1,212 +1,212 @@
 import 'package:flutter/material.dart';
-import 'package:smart_home_app/widgets/appbarbottom.dart';
+import 'package:smart_home_app/core/services/app_state.dart';
 import 'package:smart_home_app/features/bedroomscreen.dart';
+import 'package:smart_home_app/features/kitchenscreen.dart';
+import 'package:smart_home_app/features/livingroomscreen.dart';
+import 'package:smart_home_app/features/setting.dart';
+import 'package:smart_home_app/widgets/appbarbottom.dart';
+import 'package:smart_home_app/widgets/widgetdrawer.dart';
 
 class Homescreen extends StatelessWidget {
   const Homescreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text("Home page"),
-        backgroundColor: const Color(0xff214D3D),
-        actions: [
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(
-              Icons.person,
-              color: Color.fromARGB(255, 241, 235, 47),
-            ),
-          ),
-        ],
-      ),
+    final appState = AppState.instance;
+    return AnimatedBuilder(
+      animation: appState,
+      builder: (context, _) {
+        final bedroom = appState.roomById('bedroom');
+        final livingRoom = appState.roomById('living_room');
+        final kitchen = appState.roomById('kitchen');
 
-      drawer: Drawer(
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            DrawerHeader(
-              decoration: const BoxDecoration(color: Colors.green),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: const [
-                  CircleAvatar(
-                    radius: 40,
-                    backgroundColor: Colors.white,
-                    child: Icon(Icons.person, size: 40, color: Colors.green),
-                  ),
-                  SizedBox(height: 10),
-                  Text(
-                    "Malk Sayed",
-                    style: TextStyle(color: Colors.white, fontSize: 18),
-                  ),
-                ],
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text("Home page"),
+            backgroundColor: const Color(0xff214D3D),
+            actions: [
+              IconButton(
+                onPressed: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (_) => const SettingsScreen()),
+                  );
+                },
+                icon: const Icon(
+                  Icons.person,
+                  color: Color.fromARGB(255, 241, 235, 47),
+                ),
               ),
-            ),
-            ListTile(
-              leading: const Icon(Icons.home),
-              title: const Text("Home"),
-              onTap: () {},
-            ),
-            ListTile(
-              leading: const Icon(Icons.settings),
-              title: const Text("Settings"),
-              onTap: () {},
-            ),
-          ],
-        ),
-      ),
-
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-        child: Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.grey, width: 2),
+            ],
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  "Wednesday, June 20",
-                  style: TextStyle(fontSize: 13, color: Colors.blueGrey),
-                ),
-
-                const SizedBox(height: 4),
-
-                const Text(
-                  "Good Evening Malak",
-                  style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
-                ),
-
-                const SizedBox(height: 4),
-
-                const Text(
-                  "You have 3 rooms active and 12 devices running right now",
-                  style: TextStyle(fontSize: 13, color: Colors.blueGrey),
-                ),
-
-                const SizedBox(height: 20),
-
-                Row(
+          drawer: const CustomDrawer(activeSection: DrawerSection.home),
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+            child: Container(
+              width: double.infinity,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: Colors.grey, width: 2),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: InfoCard(
-                        icon: Icons.thermostat,
-                        iconColor: Colors.redAccent,
-                        value: "22°C",
-                        label: "Inside",
+                    Text(
+                      appState.homeName,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Colors.blueGrey,
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: InfoCard(
-                        icon: Icons.wb_sunny,
-                        iconColor: Colors.orange,
-                        value: "18°C",
-                        label: "Outside",
+                    const SizedBox(height: 4),
+                    Text(
+                      "Good Evening ${appState.firstName}",
+                      style: const TextStyle(
+                        fontSize: 25,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: InfoCard(
-                        icon: Icons.water_drop,
-                        iconColor: Colors.blue,
-                        value: "58%",
-                        label: "Humidity",
+                    const SizedBox(height: 4),
+                    Text(
+                      "You have ${appState.activeRoomsCount} rooms active and ${appState.totalOnDevices} devices running right now",
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Colors.blueGrey,
                       ),
                     ),
-                  ],
-                ),
-
-                const SizedBox(height: 25),
-
-                Row(
-                  children: [
+                    const SizedBox(height: 20),
+                    const Row(
+                      children: [
+                        Expanded(
+                          child: InfoCard(
+                            icon: Icons.thermostat,
+                            iconColor: Colors.redAccent,
+                            value: "22°C",
+                            label: "Inside",
+                          ),
+                        ),
+                        SizedBox(width: 10),
+                        Expanded(
+                          child: InfoCard(
+                            icon: Icons.wb_sunny,
+                            iconColor: Colors.orange,
+                            value: "18°C",
+                            label: "Outside",
+                          ),
+                        ),
+                        SizedBox(width: 10),
+                        Expanded(
+                          child: InfoCard(
+                            icon: Icons.water_drop,
+                            iconColor: Colors.blue,
+                            value: "58%",
+                            label: "Humidity",
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 25),
+                    Row(
+                      children: [
+                        const Text(
+                          "Rooms",
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const Spacer(),
+                        GestureDetector(
+                          onTap: () {},
+                          child: const Text(
+                            "See all",
+                            style: TextStyle(
+                              color: Color.fromARGB(255, 5, 104, 51),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    RoomCard(
+                      imagePath: bedroom.imageUrl,
+                      roomName: bedroom.name,
+                      devices:
+                          "${bedroom.devices.length} Devices · ${bedroom.onCount} On",
+                      destination: const BedroomScreen(),
+                    ),
+                    const SizedBox(height: 10),
+                    RoomCard(
+                      imagePath: livingRoom.imageUrl,
+                      roomName: livingRoom.name,
+                      devices:
+                          "${livingRoom.devices.length} Devices · ${livingRoom.onCount} On",
+                      destination: const LivingRoomScreen(),
+                    ),
+                    const SizedBox(height: 10),
+                    RoomCard(
+                      imagePath: kitchen.imageUrl,
+                      roomName: kitchen.name,
+                      devices:
+                          "${kitchen.devices.length} Devices · ${kitchen.onCount} On",
+                      destination: const KitchenScreen(),
+                    ),
+                    const SizedBox(height: 25),
                     const Text(
-                      "Rooms",
+                      "Devices",
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const Spacer(),
-                    GestureDetector(
-                      onTap: () {},
-                      child: const Text(
-                        "See all",
-                        style: TextStyle(
-                          color: Color.fromARGB(255, 5, 104, 51),
+                    const SizedBox(height: 15),
+                    GridView.count(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 10,
+                      mainAxisSpacing: 10,
+                      childAspectRatio: 1,
+                      children: [
+                        DeviceCard(
+                          title: "Main Light",
+                          icon: Icons.lightbulb_outline,
+                          isOn: appState.isQuickDeviceOn("Main Light"),
+                          onToggle: () =>
+                              appState.toggleQuickDevice("Main Light"),
                         ),
-                      ),
+                        DeviceCard(
+                          title: "Thermostat",
+                          icon: Icons.thermostat,
+                          isOn: appState.isQuickDeviceOn("Thermostat"),
+                          onToggle: () =>
+                              appState.toggleQuickDevice("Thermostat"),
+                        ),
+                        DeviceCard(
+                          title: "AC Unit",
+                          icon: Icons.air,
+                          isOn: appState.isQuickDeviceOn("AC Unit"),
+                          onToggle: () => appState.toggleQuickDevice("AC Unit"),
+                        ),
+                        DeviceCard(
+                          title: "Front Door",
+                          icon: Icons.lock_outline,
+                          isOn: appState.isQuickDeviceOn("Front Door"),
+                          onToggle: () =>
+                              appState.toggleQuickDevice("Front Door"),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-
-                const SizedBox(height: 12),
-
-                const RoomCard(
-                  imagePath:
-                      "https://images.unsplash.com/photo-1505693314120-0d443867891c?auto=format&fit=crop&w=800&q=60",
-                  roomName: "Bedroom",
-                  devices: "2 Devices",
-                ),
-
-                const SizedBox(height: 10),
-
-                const RoomCard(
-                  imagePath:
-                      "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=60",
-                  roomName: "Living Room",
-                  devices: "5 Devices",
-                ),
-
-                const SizedBox(height: 10),
-
-                const RoomCard(
-                  imagePath:
-                      "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=800&q=60",
-                  roomName: "Kitchen",
-                  devices: "3 Devices",
-                ),
-
-                const SizedBox(height: 25),
-
-                const Text(
-                  "Devices",
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                ),
-
-                const SizedBox(height: 15),
-
-                GridView.count(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 10,
-                  mainAxisSpacing: 10,
-                  childAspectRatio: 1,
-                  children: const [
-                    DeviceCard(
-                      title: "Main Light",
-                      icon: Icons.lightbulb_outline,
-                    ),
-                    DeviceCard(title: "Thermostat", icon: Icons.thermostat),
-                    DeviceCard(title: "AC Unit", icon: Icons.air),
-                    DeviceCard(title: "Front Door", icon: Icons.lock_outline),
-                  ],
-                ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
-
-      bottomNavigationBar: const Appbarbottom(),
+          bottomNavigationBar: const Appbarbottom(currentIndex: 1),
+        );
+      },
     );
   }
 }
@@ -258,12 +258,14 @@ class RoomCard extends StatelessWidget {
   final String imagePath;
   final String roomName;
   final String devices;
+  final Widget destination;
 
   const RoomCard({
     super.key,
     required this.imagePath,
     required this.roomName,
     required this.devices,
+    this.destination = const BedroomScreen(),
   });
 
   @override
@@ -275,11 +277,10 @@ class RoomCard extends StatelessWidget {
         title: Text(roomName),
         subtitle: Text(devices),
         trailing: const Icon(Icons.arrow_forward_ios),
-
         onTap: () {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => const BedroomScreen()),
+            MaterialPageRoute(builder: (context) => destination),
           );
         },
       ),
@@ -287,27 +288,24 @@ class RoomCard extends StatelessWidget {
   }
 }
 
-class DeviceCard extends StatefulWidget {
+class DeviceCard extends StatelessWidget {
   final String title;
   final IconData icon;
+  final bool isOn;
+  final VoidCallback onToggle;
 
-  const DeviceCard({super.key, required this.title, required this.icon});
-
-  @override
-  State<DeviceCard> createState() => _DeviceCardState();
-}
-
-class _DeviceCardState extends State<DeviceCard> {
-  bool isOn = false;
+  const DeviceCard({
+    super.key,
+    required this.title,
+    required this.icon,
+    required this.isOn,
+    required this.onToggle,
+  });
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () {
-        setState(() {
-          isOn = !isOn;
-        });
-      },
+      onTap: onToggle,
       child: Card(
         color: isOn ? Colors.green.shade900 : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -316,14 +314,10 @@ class _DeviceCardState extends State<DeviceCard> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                widget.icon,
-                size: 35,
-                color: isOn ? Colors.white : Colors.black,
-              ),
+              Icon(icon, size: 35, color: isOn ? Colors.white : Colors.black),
               const Spacer(),
               Text(
-                widget.title,
+                title,
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: isOn ? Colors.white : Colors.black,
